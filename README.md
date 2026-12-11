@@ -1,1 +1,56 @@
 # oplay-replays
+
+Extensão de Chrome que exporta, em JSON, os replays de Jogos PvP do [oplaytcg.com](https://oplaytcg.com/): o Replay nativo e o Estado (mão e tabuleiro) após cada Passo. Vocabulário em [GLOSSARY.md](GLOSSARY.md), decisões em [docs/adr/](docs/adr/).
+
+## Instalar (modo desenvolvedor)
+
+```sh
+npm install
+npm run build        # compila src/ para extension/js/
+```
+
+1. Abra `chrome://extensions` e ative o **Modo do desenvolvedor**.
+2. **Carregar sem compactação** → selecione a pasta `extension/`.
+3. Recarregue as abas do oplaytcg que já estavam abertas.
+
+Depois de mudar o código: `npm run build` e o botão de recarregar da extensão em `chrome://extensions`.
+
+## Usar
+
+1. Abra um replay no oplaytcg (`/play/replay/<id>`).
+2. Clique no ícone da extensão, escolha se inclui a informação oculta do adversário e clique em **Baixar replay (JSON)**.
+
+O download continua mesmo se o popup for fechado.
+
+## Formato do arquivo
+
+```jsonc
+{
+  "format": "oplay-replays/1",
+  "exportedAt": "2026-12-11T20:00:00.000Z",
+  "matchId": "…",
+  "playerNames": ["…", "…"],
+  "viewSeat": 0,                      // assento de quem exportou; o adversário é o outro
+  "includesOpponentHiddenInfo": true, // false: mão, vida e deck do adversário viram "hidden" nos Estados
+  "versions": {
+    "recorded": { "engine": "…", "cardRules": "…" }, // versão em que o Jogo foi disputado
+    "simulator": "…",                                 // versão que recalculou os Estados
+    "compatible": false                               // false: os Estados podem divergir do Jogo original
+  },
+  "record": { },     // Replay nativo cru: seed, decks, Ações (intents), resultado…
+  "replayInfo": { }, // eventos de cada Passo (steps), turno de cada Passo (turnOf), cartas (insts)
+  "states": [ ]      // Estado após cada Passo; states[0] é o inicial. Campos nulos/vazios são omitidos
+}
+```
+
+A opção de omitir a informação oculta é cosmética: o `record` permite reconstruí-la (ver [ADR 0001](docs/adr/0001-informacao-oculta-cosmetica.md)).
+
+## Desenvolvimento
+
+```sh
+npm test            # testes unitários (node --test)
+npm run typecheck   # tipos, incluindo os testes
+npm run watch       # recompila ao salvar
+```
+
+Todo o conhecimento sobre os canais internos do site fica em `src/extractor.ts` ([ADR 0002](docs/adr/0002-fonte-de-dados-interna.md)): quando o oplaytcg mudar, é ali que se mexe.

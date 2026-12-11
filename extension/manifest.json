@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "OPlay Replays",
+  "version": "0.1.0",
+  "description": "Exporta replays do oplaytcg.com em JSON.",
+  "action": {
+    "default_title": "OPlay Replays",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://oplaytcg.com/*"],
+      "js": ["js/content-loader.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["js/*.js"],
+      "matches": ["https://oplaytcg.com/*"]
+    }
+  ]
+}

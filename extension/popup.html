@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>OPlay Replays</title>
+  <style>
+    body { font: 13px/1.4 system-ui, sans-serif; width: 300px; margin: 0; padding: 14px; color: #1b1f24; }
+    h1 { font-size: 14px; margin: 0 0 12px; }
+    label { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
+    button { width: 100%; padding: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:disabled { cursor: default; }
+    progress { width: 100%; margin-top: 10px; }
+    p { margin: 10px 0 0; word-break: break-all; }
+    p:empty { display: none; }
+    .error { color: #b42318; }
+    #warning { color: #8a5a00; background: #fff4d6; padding: 6px 8px; border-radius: 4px; word-break: normal; }
+  </style>
+</head>
+<body>
+  <h1>OPlay Replays</h1>
+  <label><input type="checkbox" id="hidden-info" checked> Incluir informação oculta do adversário</label>
+  <button id="export" disabled>Baixar replay (JSON)</button>
+  <progress id="progress" hidden></progress>
+  <p id="message"></p>
+  <p id="warning" hidden></p>
+  <script type="module" src="js/popup.js"></script>
+</body>
+</html>
