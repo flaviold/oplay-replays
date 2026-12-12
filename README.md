@@ -55,3 +55,14 @@ sh scripts/icons.sh # regera os ícones (requer ImageMagick)
 ```
 
 Todo o conhecimento sobre os canais internos do site fica em `src/extractor.ts` ([ADR 0002](docs/adr/0002-fonte-de-dados-interna.md)): quando o oplaytcg mudar, é ali que se mexe.
+
+## Release
+
+1. Atualize `version` em `extension/manifest.json` e em `package.json` (precisam ser iguais).
+2. Commite, crie a tag e envie:
+   ```sh
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+O workflow [`release.yml`](.github/workflows/release.yml) roda testes, typecheck e build, e publica `oplay-replays-v0.2.0.zip` numa GitHub Release. Ele falha se a tag não bater com a versão dos dois arquivos. Para instalar o zip: descompacte e carregue a pasta em `chrome://extensions` (Carregar sem compactação).
