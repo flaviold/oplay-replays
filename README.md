@@ -51,6 +51,7 @@ A opção de omitir a informação oculta é cosmética: o `record` permite reco
 npm test            # testes unitários (node --test)
 npm run typecheck   # tipos, incluindo os testes
 npm run watch       # recompila ao salvar
+sh scripts/icons.sh # regera os ícones (requer ImageMagick)
 ```
 
 Todo o conhecimento sobre os canais internos do site fica em `src/extractor.ts` ([ADR 0002](docs/adr/0002-fonte-de-dados-interna.md)): quando o oplaytcg mudar, é ali que se mexe.
