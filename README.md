@@ -1,28 +1,39 @@
 # oplay-replays
 
-Extensão de Chrome que exporta, em JSON, os replays de Jogos PvP do [oplaytcg.com](https://oplaytcg.com/): o Replay nativo e o Estado (mão e tabuleiro) após cada Passo. Vocabulário em [GLOSSARY.md](GLOSSARY.md), decisões em [docs/adr/](docs/adr/).
+**English** · [Português](README.pt-BR.md)
 
-## Instalar (modo desenvolvedor)
+Chrome extension that exports PvP game replays from [oplaytcg.com](https://oplaytcg.com/) as JSON: the native replay plus the game state (hand and board) after every step. Domain vocabulary is in [GLOSSARY.md](GLOSSARY.md) and design decisions in [docs/adr/](docs/adr/) (both in Portuguese).
+
+## Install from a release
+
+1. Download `oplay-replays-vX.Y.Z.zip` from the [latest release](https://github.com/flaviold/oplay-replays/releases/latest).
+2. Unzip it into a permanent folder (for example `~/Extensions/oplay-replays`). Chrome loads the extension from that folder: if it is deleted or moved, the extension stops working.
+3. Open `chrome://extensions` and turn on **Developer mode** (top-right corner).
+4. Click **Load unpacked** and select the unzipped folder, the one that contains `manifest.json`.
+5. Reload any oplaytcg tabs that were already open.
+6. Optional: pin the icon to the toolbar from the extensions menu (puzzle-piece icon).
+
+**Updating to a new version:** download the new zip, replace the contents of the same folder, and click the extension's reload button in `chrome://extensions`. Reusing the same folder keeps the installed extension; a different folder creates a separate installation.
+
+## Install from source (development)
 
 ```sh
 npm install
-npm run build        # compila src/ para extension/js/
+npm run build        # compiles src/ into extension/js/
 ```
 
-1. Abra `chrome://extensions` e ative o **Modo do desenvolvedor**.
-2. **Carregar sem compactação** → selecione a pasta `extension/`.
-3. Recarregue as abas do oplaytcg que já estavam abertas.
+Then follow steps 3 to 5 above, selecting the `extension/` folder.
 
-Depois de mudar o código: `npm run build` e o botão de recarregar da extensão em `chrome://extensions`.
+After changing the code: run `npm run build` and click the extension's reload button in `chrome://extensions`.
 
-## Usar
+## Usage
 
-1. Abra um replay no oplaytcg (`/play/replay/<id>`).
-2. Clique no ícone da extensão, escolha se inclui a informação oculta do adversário e clique em **Baixar replay (JSON)**.
+1. Open a replay on oplaytcg (`/play/replay/<id>`).
+2. Click the extension icon, choose whether to include the opponent's hidden information ("Incluir informação oculta do adversário"), and click **Baixar replay (JSON)** (download replay).
 
-O download continua mesmo se o popup for fechado.
+The download keeps going even if the popup is closed.
 
-## Formato do arquivo
+## File format
 
 ```jsonc
 {
@@ -30,39 +41,39 @@ O download continua mesmo se o popup for fechado.
   "exportedAt": "2026-12-11T20:00:00.000Z",
   "matchId": "…",
   "playerNames": ["…", "…"],
-  "viewSeat": 0,                      // assento de quem exportou; o adversário é o outro
-  "includesOpponentHiddenInfo": true, // false: mão, vida e deck do adversário viram "hidden" nos Estados
+  "viewSeat": 0,                      // seat of whoever exported; the opponent is the other one
+  "includesOpponentHiddenInfo": true, // false: the opponent's hand, life and deck become "hidden" in the states
   "versions": {
-    "recorded": { "engine": "…", "cardRules": "…" }, // versão em que o Jogo foi disputado
-    "simulator": "…",                                 // versão que recalculou os Estados
-    "compatible": false                               // false: os Estados podem divergir do Jogo original
+    "recorded": { "engine": "…", "cardRules": "…" }, // version the game was played on
+    "simulator": "…",                                 // version that recomputed the states
+    "compatible": false                               // false: the states may diverge from the original game
   },
-  "record": { },     // Replay nativo cru: seed, decks, Ações (intents), resultado…
-  "replayInfo": { }, // eventos de cada Passo (steps), turno de cada Passo (turnOf), cartas (insts)
-  "states": [ ]      // Estado após cada Passo; states[0] é o inicial. Campos nulos/vazios são omitidos
+  "record": { },     // raw native replay: seed, decks, actions (intents), result…
+  "replayInfo": { }, // events of each step (steps), turn of each step (turnOf), cards (insts)
+  "states": [ ]      // state after each step; states[0] is the initial one. Null/empty fields are omitted
 }
 ```
 
-A opção de omitir a informação oculta é cosmética: o `record` permite reconstruí-la (ver [ADR 0001](docs/adr/0001-informacao-oculta-cosmetica.md)).
+Hiding the opponent's hidden information is cosmetic: `record` is enough to reconstruct it (see [ADR 0001](docs/adr/0001-informacao-oculta-cosmetica.md)).
 
-## Desenvolvimento
+## Development
 
 ```sh
-npm test            # testes unitários (node --test)
-npm run typecheck   # tipos, incluindo os testes
-npm run watch       # recompila ao salvar
-sh scripts/icons.sh # regera os ícones (requer ImageMagick)
+npm test            # unit tests (node --test)
+npm run typecheck   # type-check, tests included
+npm run watch       # recompile on save
+sh scripts/icons.sh # regenerate the icons (requires ImageMagick)
 ```
 
-Todo o conhecimento sobre os canais internos do site fica em `src/extractor.ts` ([ADR 0002](docs/adr/0002-fonte-de-dados-interna.md)): quando o oplaytcg mudar, é ali que se mexe.
+Everything that depends on the site's internal channels lives in `src/extractor.ts` ([ADR 0002](docs/adr/0002-fonte-de-dados-interna.md)): when oplaytcg changes, that is the file to update.
 
 ## Release
 
-1. Atualize `version` em `extension/manifest.json` e em `package.json` (precisam ser iguais).
-2. Commite, crie a tag e envie:
+1. Bump `version` in `extension/manifest.json` and in `package.json` (they must match).
+2. Commit, then create and push the tag:
    ```sh
    git tag v0.2.0
    git push origin v0.2.0
    ```
 
-O workflow [`release.yml`](.github/workflows/release.yml) roda testes, typecheck e build, e publica `oplay-replays-v0.2.0.zip` numa GitHub Release. Ele falha se a tag não bater com a versão dos dois arquivos. Para instalar o zip: descompacte e carregue a pasta em `chrome://extensions` (Carregar sem compactação).
+The [`release.yml`](.github/workflows/release.yml) workflow runs the tests, type-check and build, and publishes `oplay-replays-v0.2.0.zip` as a GitHub Release. It fails if the tag doesn't match the version in both files. To install the zip, see [Install from a release](#install-from-a-release).
